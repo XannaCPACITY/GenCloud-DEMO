@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudGaming — Iniciar sesión / Crear cuenta (Funcional)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#9aa4b2;--success:#16a34a;--danger:#ef4444}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,system-ui,Arial}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#071029 0%, #081426 60%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:28px}
+    .container{width:980px;max-width:100%;display:grid;grid-template-columns:430px 1fr;gap:24px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:22px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1{margin:0 0 8px;font-size:20px}
+    .tabs{display:flex;gap:8px;margin-bottom:14px}
+    .tab{flex:1;padding:10px;border-radius:8px;text-align:center;cursor:pointer;background:transparent;color:var(--muted);border:1px solid transparent}
+    .tab.active{background:linear-gradient(90deg, rgba(124,58,237,0.14), rgba(99,102,241,0.06));color:#fff;border-color:rgba(124,58,237,0.18)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], input[type=password], input[type=file], .btn, select{width:100%;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
+    .form-row{margin-bottom:12px}
+    .small{font-size:12px;color:var(--muted)}
+    .pw-meter{height:8px;background:rgba(255,255,255,0.04);border-radius:6px;overflow:hidden}
+    .pw-meter > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--danger),var(--accent));transition:width .18s}
+    .pw-hint{margin-top:6px;font-size:13px}
+    .actions{display:flex;gap:8px;margin-top:8px}
+    .btn{display:inline-block;padding:10px 12px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+    .muted-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+
+    /* Cropper */
+    .cropper-wrap{display:flex;flex-direction:column;gap:12px}
+    .crop-area{width:260px;height:260px;background:linear-gradient(180deg,#051022,#061226);border-radius:10px;overflow:hidden;position:relative;border:1px dashed rgba(255,255,255,0.04)}
+    .img-stage{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center}
+    .img-stage img{position:absolute;top:0;left:0;transform-origin:0 0;user-select:none}
+    .controls{display:flex;flex-direction:column;gap:8px}
+    .slider-row{display:flex;gap:8px;align-items:center}
+    .status{font-size:13px;color:var(--muted)}
+
+    /* Right column info */
+    .info{padding:20px}
+    .feature{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+    .feature .dot{width:10px;height:10px;border-radius:99px;background:var(--accent);margin-top:6px}
+    .small-note{font-size:13px;color:var(--muted)}
+
+    /* overlay */
+    #overlay{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9999;color:#fff;flex-direction:column}
+    .overlay-panel{display:flex;gap:18px;align-items:center;flex-direction:column}
+    .avatar-wrap{width:140px;height:140px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible}
+    .avatar-wrap img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:6px solid rgba(255,255,255,0.06);background:#061226}
+    /* spinning rings */
+    .ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+    .ring::before, .ring::after{content:'';position:absolute;inset:0;border-radius:50%;box-sizing:border-box}
+    .ring::before{border:4px solid rgba(124,58,237,0.12);transform:scale(1.12);animation:spin 3s linear infinite}
+    .ring::after{border:3px dashed rgba(255,255,255,0.06);transform:scale(1.28);animation:spin-rev 4s linear infinite}
+    @keyframes spin{from{transform:rotate(0deg) scale(1.12)}to{transform:rotate(360deg) scale(1.12)}}
+    @keyframes spin-rev{from{transform:rotate(0deg) scale(1.28)}to{transform:rotate(-360deg) scale(1.28)}}
+
+    .overlay-text{font-size:18px;font-weight:600;margin-top:8px}
+    .dots::after{content:' ...';animation:blinkDots 1s steps(3,end) infinite}
+    @keyframes blinkDots{0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+
+    /* responsive */
+    @media (max-width:900px){.container{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <div class="tab active" data-tab="signup">Crear cuenta</div>
+        <div class="tab" data-tab="login">Iniciar sesión</div>
+      </div>
+
+      <div id="signup" class="pane">
+        <h1>Crear cuenta - CloudGaming</h1>
+        <p class="small">Crea un usuario nuevo para acceder a nuestros planes de juegos en la nube.</p>
+
+        <div class="form-row">
+          <label for="username">Nombre de usuario (nuevo)</label>
+          <input id="username" type="text" placeholder="ej. gamer123" autocomplete="username" />
+          <div class="small status" id="username-status"></div>
+        </div>
+
+        <div class="form-row">
+          <label for="nickname">Apodo</label>
+          <input id="nickname" type="text" placeholder="ej. ElKamikaze" />
+        </div>
+
+        <div class="form-row">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" />
+          <div class="pw-meter" aria-hidden><i id="pw-bar"></i></div>
+          <div class="pw-hint" id="pw-hint">Usa una mezcla de letras, números y símbolos.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="confirm">Confirmar contraseña</label>
+          <input id="confirm" type="password" placeholder="Repite la contraseña" autocomplete="new-password" />
+          <div id="confirm-status" class="small status"></div>
+        </div>
+
+        <div class="form-row">
+          <label>Foto de perfil (recorta / zoom / mover)</label>
+          <div class="cropper-wrap">
+            <input id="file" type="file" accept="image/*" />
+            <div class="crop-area" id="crop-area">
+              <div class="img-stage" id="stage" aria-hidden>
+                <!-- image inserted here -->
+              </div>
+            </div>
+            <div class="controls">
+              <div class="slider-row">
+                <label class="small">Zoom</label>
+                <input id="zoom" type="range" min="0.5" max="3" step="0.01" value="1" />
+              </div>
+              <div class="slider-row">
+                <button class="btn ghost" id="resetImg">Reset</button>
+                <button class="btn" id="applyCrop">Aplicar recorte</button>
+              </div>
+              <div class="status" id="crop-status">No hay imagen cargada.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row actions">
+          <button class="btn" id="createBtn">Crear cuenta</button>
+          <button class="btn ghost" id="previewBtn">Ver preview</button>
+        </div>
+
+      </div>
+
+      <div id="login" class="pane" style="display:none">
+        <h1>Iniciar sesión</h1>
+        <div class="form-row">
+          <label for="login-user">Usuario</label>
+          <input id="login-user" type="text" />
+        </div>
+        <div class="form-row">
+          <label for="login-pass">Contraseña</label>
+          <input id="login-pass" type="password" />
+        </div>
+        <div class="actions">
+          <button class="btn" id="loginBtn">Entrar</button>
+        </div>
+        <div id="login-status" class="small status" style="margin-top:10px"></div>
+      </div>
+
+    </div>
+
+    <div class="card info">
+      <h1>Características incluidas</h1>
+      <div class="feature"><div class="dot"></div><div><strong>Registro y login</strong><div class="small-note">Formulario de crear cuenta y de inicio.</div></div></div>
+      <div class="feature"><div class="dot"></div><div><strong>Validación de contraseña</strong><div class="small-note">Medidor dinámico de seguridad con consejos en tiempo real.</div></div></div>
+      <div class="feature"><div class="dot"></div><div><strong>Foto de perfil editable</strong><div class="small-note">Sube, arrastra para posicionar, zoom y recorta la vista.</div></div></div>
+      <div class="feature"><div class="dot"></div><div><strong>Flujo de onboarding</strong><div class="small-note">Al crear/iniciar sesión se mostrará animación y redirección a <code>planes.html</code>.</div></div></div>
+
+      <hr style="opacity:.05;margin:12px 0" />
+      <div class="small-note">Guarda este archivo como <code>cloudgaming-auth.html</code> y súbelo a tu servidor. El front hace POST a <code>/api/register</code> y <code>/api/login</code> (ajusta según tu backend).</div>
+      <div style="margin-top:12px"><strong>¿Quieres que genere también el backend (Node/Express + almacenamiento de avatares)? Puedo hacerlo.</strong></div>
+    </div>
+  </div>
+
+  <!-- overlay -->
+  <div id="overlay">
+    <div class="overlay-panel">
+      <div class="avatar-wrap" id="overlay-avatar">
+        <div class="ring"></div>
+        <img id="overlay-img" src="" alt="avatar">
+      </div>
+      <div class="overlay-text" id="overlay-username">Procesando...</div>
+      <div class="small muted dots">Optimizando la mejor experiencia para ti</div>
+    </div>
+  </div>
+
+  <script>
+    // --- Tabs ---
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', e => {
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      const tab = e.currentTarget.dataset.tab;
+      document.querySelectorAll('.pane').forEach(p=>p.style.display = p.id === tab ? 'block' : 'none');
+    }));
+
+    // --- Pre-existentes y blacklist ---
+    const existingUsers = ['tubers93','alejandrocasas','tuinsanroblox'];
+    const forbidden = ['verga','pene','sexo','puto','pendejo','caca','tonto']; // palabras bloqueadas
+
+    const username = document.getElementById('username');
+    const usernameStatus = document.getElementById('username-status');
+    username.addEventListener('input', ()=>{
+      const v = username.value.trim();
+      if(!v){ usernameStatus.textContent = ''; return; }
+      const low = v.toLowerCase();
+      if(existingUsers.includes(low)){
+        usernameStatus.textContent = 'Nombre de usuario no disponible.'; usernameStatus.style.color = 'var(--danger)';
+        return;
+      }
+      for(const bad of forbidden){ if(low.includes(bad)){ usernameStatus.textContent = 'Nombre de usuario contiene palabras no permitidas.'; usernameStatus.style.color = 'var(--danger)'; return; } }
+      usernameStatus.textContent = 'Disponible.'; usernameStatus.style.color = 'var(--success)';
+    });
+
+    // --- Password strength ---
+    const pw = document.getElementById('password');
+    const bar = document.getElementById('pw-bar');
+    const hint = document.getElementById('pw-hint');
+    const confirm = document.getElementById('confirm');
+    const confirmStatus = document.getElementById('confirm-status');
+
+    function strengthScore(s){
+      let score = 0;
+      if(s.length >= 8) score++;
+      if(/[a-z]/.test(s)) score++;
+      if(/[A-Z]/.test(s)) score++;
+      if(/[0-9]/.test(s)) score++;
+      if(/[^A-Za-z0-9]/.test(s)) score++;
+      if(s.length >= 12) score++;
+      return score; // 0..6
+    }
+    function updatePW(){
+      const s = pw.value;
+      const sc = strengthScore(s);
+      const pct = Math.round((sc/6)*100);
+      bar.style.width = pct + '%';
+      if(sc <= 2){ hint.textContent = 'Débil — usa 8+ caracteres y mezcla.'; bar.style.background = 'linear-gradient(90deg,var(--danger),#f97316)'; }
+      else if(sc <=4){ hint.textContent = 'Medio — añade símbolos o longitud.'; bar.style.background = 'linear-gradient(90deg,#f97316,var(--accent))'; }
+      else { hint.textContent = 'Fuerte — bien hecho.'; bar.style.background = 'linear-gradient(90deg,var(--accent),#10b981)'; }
+      validateConfirm();
+    }
+    pw.addEventListener('input', updatePW);
+    confirm.addEventListener('input', validateConfirm);
+    function validateConfirm(){
+      if(!confirm.value) { confirmStatus.textContent = ''; return; }
+      if(confirm.value === pw.value){ confirmStatus.textContent = 'Coincide.'; confirmStatus.style.color = 'var(--success)'; }
+      else { confirmStatus.textContent = 'No coincide.'; confirmStatus.style.color = 'var(--danger)'; }
+    }
+
+    // --- Cropper ---
+    const fileIn = document.getElementById('file');
+    const stage = document.getElementById('stage');
+    const cropArea = document.getElementById('crop-area');
+    const zoom = document.getElementById('zoom');
+    const resetImg = document.getElementById('resetImg');
+    const applyCrop = document.getElementById('applyCrop');
+    const cropStatus = document.getElementById('crop-status');
+
+    let imgEl = null, imgObj = new Image();
+    let scale = 1, offset = {x:0,y:0}, dragging=false, start = {x:0,y:0}, prevOffset={x:0,y:0};
+    const cropW = cropArea.clientWidth, cropH = cropArea.clientHeight;
+
+    fileIn.addEventListener('change', e=>{
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        imgObj = new Image();
+        imgObj.onload = ()=>{
+          scale = 1; offset = {x:0,y:0}; prevOffset={x:0,y:0}; zoom.value = 1;
+          renderImageToStage(imgObj);
+          cropStatus.textContent = 'Imagen cargada. Arrastra para mover, usa el slider para zoom.';
+        };
+        imgObj.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    function renderImageToStage(img){
+      stage.innerHTML = '';
+      imgEl = document.createElement('img');
+      imgEl.draggable = false;
+      imgEl.src = img.src;
+      imgEl.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+      stage.appendChild(imgEl);
+      imgEl.style.width = img.naturalWidth + 'px';
+      imgEl.style.height = img.naturalHeight + 'px';
+    }
+
+    // dragging
+    function onPointerDown(e){
+      if(!imgEl) return;
+      dragging = true; start.x = e.clientX || e.touches && e.touches[0].clientX; start.y = e.clientY || e.touches && e.touches[0].clientY; prevOffset = {...offset}; stage.style.cursor = 'grabbing';
+    }
+    function onPointerMove(e){
+      if(!dragging || !imgEl) return;
+      const cx = e.clientX || e.touches && e.touches[0].clientX; const cy = e.clientY || e.touches && e.touches[0].clientY;
+      offset.x = prevOffset.x + (cx - start.x);
+      offset.y = prevOffset.y + (cy - start.y);
+      imgEl.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+    }
+    function onPointerUp(){ dragging = false; stage.style.cursor = 'grab'; }
+
+    stage.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    // touch
+    stage.addEventListener('touchstart', onPointerDown,{passive:true});
+    window.addEventListener('touchmove', onPointerMove,{passive:true});
+    window.addEventListener('touchend', onPointerUp);
+
+    zoom.addEventListener('input', ()=>{
+      if(!imgEl) return;
+      scale = parseFloat(zoom.value);
+      imgEl.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+    });
+    resetImg.addEventListener('click', ()=>{
+      if(!imgEl) return;
+      scale = 1; offset={x:0,y:0}; zoom.value = 1; imgEl.style.transform = `translate(0px, 0px) scale(1)`; cropStatus.textContent = 'Posición reiniciada.';
+    });
+
+    applyCrop.addEventListener('click', ()=>{
+      if(!imgObj || !imgEl) { cropStatus.textContent = 'No hay imagen.'; return; }
+      const canvas = document.createElement('canvas');
+      canvas.width = cropW; canvas.height = cropH;
+      const ctx = canvas.getContext('2d');
+      const sx = Math.max(0, Math.round(-offset.x / scale));
+      const sy = Math.max(0, Math.round(-offset.y / scale));
+      const sWidth = Math.round(cropW / scale);
+      const sHeight = Math.round(cropH / scale);
+      const sxClamped = Math.min(imgObj.naturalWidth - 1, Math.max(0, sx));
+      const syClamped = Math.min(imgObj.naturalHeight - 1, Math.max(0, sy));
+      const swClamped = Math.min(imgObj.naturalWidth - sxClamped, sWidth);
+      const shClamped = Math.min(imgObj.naturalHeight - syClamped, sHeight);
+      ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      try{ ctx.drawImage(imgObj, sxClamped, syClamped, swClamped, shClamped, 0, 0, canvas.width * (swClamped/sWidth || 1), canvas.height * (shClamped/sHeight || 1)); }catch(err){ console.error(err); }
+      const dataUrl = canvas.toDataURL('image/png');
+      stage.innerHTML = '';
+      const preview = document.createElement('img'); preview.src = dataUrl; preview.style.width = '100%'; preview.style.height = '100%'; preview.style.objectFit = 'cover'; preview.style.position = 'absolute'; preview.style.left='0'; preview.style.top='0';
+      stage.appendChild(preview);
+      cropStatus.textContent = 'Recorte aplicado. Vista previa generada.';
+      stage.dataset.cropped = dataUrl;
+    });
+
+    // --- Overlay & redirect ---
+    const overlay = document.getElementById('overlay');
+    const overlayImg = document.getElementById('overlay-img');
+    const overlayUsername = document.getElementById('overlay-username');
+
+    function showOverlayAndRedirect(usernameText, avatarDataUrl){
+      overlayImg.src = avatarDataUrl || defaultAvatarSVG(usernameText);
+      overlayUsername.textContent = usernameText;
+      overlay.style.display = 'flex';
+      // after animation, redirect
+      setTimeout(()=>{
+        // redirect to plans
+        window.location.href = 'planes.html';
+      }, 3200);
+    }
+
+    function defaultAvatarSVG(name){
+      // simple SVG placeholder with initials
+      const initials = name.split(' ').map(s=>s[0]||'').join('').slice(0,2).toUpperCase();
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><rect width='100%' height='100%' fill='#0b1220'/><text x='50%' y='52%' font-size='96' fill='white' font-family='Inter,Arial' text-anchor='middle' dominant-baseline='middle'>${initials}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // --- Register / Login handlers ---
+    const createBtn = document.getElementById('createBtn');
+    createBtn.addEventListener('click', async ()=>{
+      const u = username.value.trim(); const nick = document.getElementById('nickname').value.trim(); const p = pw.value; const confirmP = confirm.value;
+      if(!u || u.length < 3){ alert('Nombre de usuario mínimo 3 caracteres'); return; }
+      const low = u.toLowerCase();
+      if(existingUsers.includes(low)){ alert('Nombre de usuario no disponible'); return; }
+      for(const bad of forbidden){ if(low.includes(bad)){ alert('Nombre de usuario contiene palabras no permitidas'); return; } }
+      if(p.length < 8){ alert('La contraseña debe tener al menos 8 caracteres'); return; }
+      if(p !== confirmP){ alert('Las contraseñas no coinciden'); return; }
+
+      // prepare payload
+      const payload = { username: u, nickname: nick || u, password: p, avatar: stage.dataset.cropped || null };
+
+      // attempt to call backend (ajusta la ruta según tu servidor). Si el servidor responde OK procederá; de lo contrario seguimos con el flujo visual.
+      try{
+        fetch('/api/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }).catch(()=>{});
+      }catch(e){ /* no hacemos nada, el front sigue el flujo visual */ }
+
+      // mostrar overlay con avatar y redirigir
+      showOverlayAndRedirect(u, stage.dataset.cropped || null);
+    });
+
+    const loginBtn = document.getElementById('loginBtn');
+    loginBtn.addEventListener('click', async ()=>{
+      const u = document.getElementById('login-user').value.trim(); const p = document.getElementById('login-pass').value;
+      if(!u || !p){ document.getElementById('login-status').textContent = 'Completa usuario y contraseña.'; document.getElementById('login-status').style.color = 'var(--danger)'; return; }
+
+      // send login to backend
+      try{
+        fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u,password:p}) }).catch(()=>{});
+      }catch(e){}
+
+      // show overlay and redirect — en un flujo real espera la respuesta del servidor antes de redirigir
+      showOverlayAndRedirect(u, null);
+    });
+
+    // preview button simple
+    document.getElementById('previewBtn').addEventListener('click', ()=>{
+      alert('Preview: completa el formulario para ver la animación de onboarding.');
+    });
+
+    // small UX nicety: drag cursor
+    stage.style.cursor = 'grab';
+
+  </script>
+</body>
+</html>

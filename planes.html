@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CloudPlay — Selecciona tu plan</title>
+  <meta name="description" content="Selecciona el plan ideal para tu servicio de juegos en la nube: Demo, OG GAMER y PRO." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent1:#6ee7b7;
+      --accent2:#60a5fa;
+      --glass:rgba(255,255,255,0.04);
+      --radius:14px;
+      --accent-grad: linear-gradient(135deg,var(--accent2),var(--accent1));
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1000px 300px at 10% 10%, rgba(96,165,250,0.06), transparent),
+                  radial-gradient(800px 240px at 90% 90%, rgba(110,231,183,0.03), transparent),
+                  var(--bg);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:48px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .container{max-width:1200px;width:100%}
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:28px
+    }
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:var(--accent-grad);display:grid;place-items:center;font-weight:800;color:#04263b;font-size:20px;box-shadow:0 6px 18px rgba(2,6,23,0.6)
+    }
+    h1{font-size:22px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    @media (max-width:960px){.grid{grid-template-columns:repeat(1,1fr)}}
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:22px;border-radius:var(--radius);backdrop-filter: blur(6px);min-height:330px;display:flex;flex-direction:column;justify-content:space-between
+    }
+
+    .ribbon{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--glass);color:var(--accent1);font-weight:600;font-size:13px}
+    .card h2{margin:14px 0 6px 0;font-size:18px}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .features{list-style:none;padding:0;margin:8px 0 20px 0;color:var(--muted);line-height:1.6}
+    .features li{display:flex;gap:10px;align-items:flex-start}
+    .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(180deg,var(--accent2),var(--accent1));margin-top:6px}
+
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:10px;font-weight:700;border:0;cursor:pointer;text-decoration:none
+    }
+    .btn-primary{background:var(--accent-grad);color:#04263b;box-shadow:0 8px 30px rgba(96,165,250,0.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent1)}
+
+    .price-box{display:flex;flex-direction:column;gap:8px}
+    .rental{font-weight:700}
+
+    /* Featured style for OG GAMER */
+    .featured{border:1px solid rgba(96,165,250,0.18);box-shadow:0 18px 50px rgba(6,21,44,0.6);transform:translateY(-6px)}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(3,6,12,0.6);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:#071025;border-radius:12px;padding:20px;max-width:480px;width:100%;border:1px solid rgba(255,255,255,0.04)}
+    .modal h3{margin:0 0 8px 0}
+    .field{display:flex;flex-direction:column;margin-bottom:12px}
+    .field label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">CP</div>
+        <div>
+          <h1>CloudPlay</h1>
+          <p class="lead">Servicio de juegos en la nube — elige tu plan y disfruta.</p>
+        </div>
+      </div>
+      <nav aria-label="navegacion">
+        <a href="/" class="btn btn-ghost" style="padding:10px 14px">¿Necesitas ayuda?</a>
+      </nav>
+    </header>
+
+    <main>
+      <section style="margin-bottom:22px">
+        <p class="small">Planes pensados para todos: prueba gratis el <strong>DEMO</strong>, sube de nivel con <strong>OG GAMER</strong> o desbloquea todo con <strong>PRO</strong>.</p>
+      </section>
+
+      <section class="grid" aria-label="planes disponibles">
+
+        <!-- DEMO -->
+        <article class="card" aria-labelledby="demo-title">
+          <div>
+            <span class="ribbon">DEMO</span>
+            <h2 id="demo-title">DEMO — prueba sin límites</h2>
+            <p class="meta">Acceso reducido: 5 juegos seleccionados. Tiempo: <strong>sin límite</strong> (alquiler por días).</p>
+            <ul class="features">
+              <li><span class="dot"></span><span>Catálogo reducido (5 juegos)</span></li>
+              <li><span class="dot"></span><span>Sin límite de tiempo por sesión</span></li>
+              <li><span class="dot"></span><span>Ideal para probar rendimiento</span></li>
+            </ul>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+            <div class="price-box">
+              <div class="small">Prueba</div>
+              <div class="rental">Alquiler: por días</div>
+            </div>
+            <a href="homepage.html" class="btn btn-ghost" aria-label="Iniciar Demo">Iniciar ya</a>
+          </div>
+        </article>
+
+        <!-- OG GAMER -->
+        <article class="card featured" aria-labelledby="og-title">
+          <div>
+            <span class="ribbon">Recomendado</span>
+            <h2 id="og-title">OG GAMER</h2>
+            <p class="meta">Más de <strong>+40 juegos</strong> seleccionados. Alquiler: <strong>24 días</strong>.</p>
+            <ul class="features">
+              <li><span class="dot"></span><span>Acceso a +40 títulos populares</span></li>
+              <li><span class="dot"></span><span>Sesiones sin límite por día</span></li>
+              <li><span class="dot"></span><span>Soporte prioritario</span></li>
+            </ul>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+            <div class="price-box">
+              <div class="small">Plan intermedio</div>
+              <div class="rental">Alquiler: 24 días</div>
+            </div>
+            <button class="btn btn-primary" onclick="openCheckout('OG GAMER', 24)">Comprar</button>
+          </div>
+        </article>
+
+        <!-- PRO -->
+        <article class="card" aria-labelledby="pro-title">
+          <div>
+            <span class="ribbon">PRO</span>
+            <h2 id="pro-title">PRO — catálogo completo</h2>
+            <p class="meta">Acceso al catálogo completo. Alquiler: <strong>50 días</strong>. Ideal para jugadores exigentes.</p>
+            <ul class="features">
+              <li><span class="dot"></span><span>Catálogo completo sin restricciones</span></li>
+              <li><span class="dot"></span><span>Acceso priorizado y configuraciones avanzadas</span></li>
+              <li><span class="dot"></span><span>Soporte técnico premium</span></li>
+            </ul>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px">
+            <div class="price-box">
+              <div class="small">Plan avanzado</div>
+              <div class="rental">Alquiler: 50 días</div>
+            </div>
+            <button class="btn btn-primary" onclick="openCheckout('PRO', 50)">Comprar</button>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Checkout modal -->
+      <div id="modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal" role="document">
+          <button aria-label="Cerrar" style="float:right;background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer" onclick="closeModal()">✕</button>
+          <h3 id="modal-title">Confirmar compra</h3>
+          <p class="small" id="modal-sub">Revisa los detalles antes de continuar.</p>
+
+          <div class="field">
+            <label for="plan">Plan</label>
+            <input id="plan" readonly />
+          </div>
+          <div class="field">
+            <label for="days">Días de alquiler</label>
+            <input id="days" readonly />
+          </div>
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" placeholder="tu@correo.com" />
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="confirmPurchase()">Comprar</button>
+          </div>
+
+          <p class="small" style="margin-top:10px;color:var(--muted)">No se muestran precios en esta vista. Este flujo simula la selección del plan y los días de alquiler.</p>
+        </div>
+      </div>
+
+    </main>
+
+    <footer>
+      <p>© <span id="year"></span> CloudPlay — Todos los derechos reservados.</p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    function openCheckout(plan, days){
+      document.getElementById('plan').value = plan;
+      document.getElementById('days').value = days + ' días';
+      const modal = document.getElementById('modal');
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      const modal = document.getElementById('modal');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+    }
+    function confirmPurchase(){
+      const email = document.getElementById('email').value.trim();
+      const plan = document.getElementById('plan').value;
+      if(!email){
+        alert('Introduce un correo electrónico para continuar.');
+        return;
+      }
+      // Simulación de compra (en la versión real aquí enviarías a tu backend)
+      closeModal();
+      setTimeout(() => {
+        alert('Gracias — tu solicitud para el plan "' + plan + '" ha sido procesada (simulado). Revisa tu correo: ' + email);
+      }, 250);
+    }
+
+    // Accesibilidad: cerrar modal con tecla Esc
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
